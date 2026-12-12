@@ -11,7 +11,8 @@
     "Viyazhakurinji": "வியாழக் குறிஞ்சி", "Megharagakurinji": "மேகராகக் குறிஞ்சி",
     "Kurinji": "குறிஞ்சி", "Andhalikurinji": "அந்தாளிக் குறிஞ்சி",
     "Sevvazhi": "செவ்வழி", "Chendurutti": "செந்துருத்தி",
-    "Salarapani": "சாளரபாணி", "Yazhmuri": "யாழ்மூரி", "Varadi": "வராடி"
+    "Salarapani": "சாளரபாணி", "Yazhmuri": "யாழ்மூரி", "Varadi": "வராடி",
+    "Mullai": "முல்லைத்தீம்பாணி (மோகனம்)"
   },
   "meters": {
     "kuruntokai": "திருக்குறுந்தொகை", "tandakam": "திருத்தாண்டகம்",
@@ -28,7 +29,7 @@
     {"start":"14:24","end":"15:36","panns":["Pazhampanchuram"]},
     {"start":"15:36","end":"16:48","panns":["Gandharapanchamam"]},
     {"start":"16:48","end":"18:00","panns":["Panchamam"]},
-    {"start":"18:00","end":"19:30","panns":["Thakkaragam"]},
+    {"start":"18:00","end":"19:30","panns":["Thakkaragam","Mullai"]},
     {"start":"19:30","end":"21:00","panns":["Pazhanthakkaragam"]},
     {"start":"21:00","end":"22:30","panns":["Seekamaram"]},
     {"start":"22:30","end":"00:00","panns":["Kollikkauvanam"]},
