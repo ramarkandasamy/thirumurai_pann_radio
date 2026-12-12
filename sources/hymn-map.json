@@ -672,5 +672,19 @@
     "13": 98,
     "20": 99,
     "100": 100
+  },
+  "tiruvacakam_listening": {
+    "8.001": {
+      "pann": "Pazhampanchuram",
+      "source": "https://ta.wikisource.org/wiki/பக்கம்:திருவாசக_ஒளிநெறி.pdf/719"
+    },
+    "8.007": {
+      "pann": "Puraneermai",
+      "source": "https://periyaruniversity.ac.in/NAAC/SSR/CIII/3.4.6/3.4.6-2.pdf#page=112"
+    },
+    "8.020": {
+      "pann": "Puraneermai",
+      "source": "https://thevaaram.org/thirumurai_1/ani/pannisai.html"
+    }
   }
 }

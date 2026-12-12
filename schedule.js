@@ -18,7 +18,7 @@ export function activeSlot(schedule, minutes, useDawn = false) {
 export function buildQueue(schedule, tracks, minutes, useDawn, unavailable = new Set()) {
   const slot = activeSlot(schedule, minutes, useDawn);
   const matches = (group) => tracks.filter((track) => !unavailable.has(track.id) && (
-    group.panns.includes(track.pann) || group.meters?.includes(track.meter)
+    group.panns.includes(track.pann ?? track.listening_pann) || group.meters?.includes(track.meter)
   ));
   const timed = matches(slot);
   if (timed.length) return {slot, tracks: timed, kind: "timed"};

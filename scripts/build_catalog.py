@@ -4,7 +4,7 @@ import csv
 import json
 from pathlib import Path
 import re
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "sources"
@@ -16,6 +16,7 @@ BOOKS = {
     "5": ("திருநாவுக்கரசர்", "சற்குருநாத தேசிகர்"),
     "6": ("திருநாவுக்கரசர்", "மதுரை முத்துக்குமரன் ஓதுவார்"),
     "7": ("சுந்தரர்", "சற்குருநாத தேசிகர்"),
+    "8": ("மாணிக்கவாசகர்", "சற்குருநாத தேசிகர்"),
     "9": ("", "கரூர் சுவாமிநாதன் ஓதுவார்"),
 }
 AUTHORS_9 = {
@@ -42,6 +43,14 @@ def identify(book, filename, indexes):
     if book == "7":
         match = re.fullmatch(r"tis-sat-sun-thevaram-(\d+)-.+\.mp3", filename)
         return indexes["sundarar"][match[1]]
+    if book == "8":
+        match = re.fullmatch(r"tis-sat-tvkm1-(\d{2})-.+\.mp3", filename)
+        recording = int(match[1])
+        # Track 05 contains all ten sections of Tiruchatakam. File IDs 06–14
+        # are skipped in this release, so item 15 is composition 8.006.
+        if not (1 <= recording <= 5 or 15 <= recording <= 60):
+            raise ValueError(f"Unexpected Tiruvacakam recording number: {recording}")
+        return recording if recording <= 5 else recording - 9
     match = re.search(r"(?:aintham-thirumurai|thiruvisaippa)-(\d+)-", filename)
     return int(match[1])
 
@@ -77,9 +86,15 @@ def main():
             hymn_author = author
             if book == "9":
                 hymn_author = AUTHORS_9[filename.split("-")[5]]
-            catalog.append(dict(id=key, book=int(book), title=titles[key], author=hymn_author,
-                                singer=singer, pann=pann, meter=meter, url=url,
-                                filename=filename, seconds=durations.get(key)))
+            track = dict(id=key, book=int(book), title=titles[key], author=hymn_author,
+                         singer=singer, pann=pann, meter=meter, url=url,
+                         filename=unquote(filename) if book == "8" else filename,
+                         seconds=durations.get(key))
+            listening = indexes["tiruvacakam_listening"].get(key)
+            if listening:
+                track["listening_pann"] = listening["pann"]
+                track["listening_source"] = listening["source"]
+            catalog.append(track)
     ids = [track["id"] for track in catalog]
     if len(set(ids)) != len(ids):
         raise ValueError("Multiple recordings have the same hymn ID")
