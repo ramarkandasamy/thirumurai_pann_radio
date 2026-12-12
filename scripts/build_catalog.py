@@ -15,6 +15,7 @@ BOOKS = {
     "4": ("திருநாவுக்கரசர்", "மதுரை முத்துக்குமரன் ஓதுவார்"),
     "5": ("திருநாவுக்கரசர்", "சற்குருநாத தேசிகர்"),
     "6": ("திருநாவுக்கரசர்", "மதுரை முத்துக்குமரன் ஓதுவார்"),
+    "7": ("சுந்தரர்", "சற்குருநாத தேசிகர்"),
     "9": ("", "கரூர் சுவாமிநாதன் ஓதுவார்"),
 }
 AUTHORS_9 = {
@@ -29,7 +30,7 @@ AUTHORS_9 = {
     "sedhirayar": "சேதிராயர்",
 }
 
-def identify(book, filename, appar):
+def identify(book, filename, indexes):
     if filename == "tis_sat_mar_sandama.mp3" and book == "3":
         return 36
     if book in ("1", "2", "3"):
@@ -37,7 +38,10 @@ def identify(book, filename, appar):
         return int(match[1])
     if book in ("4", "6"):
         match = re.search(r"-part-([12])-(\d{3})-", filename)
-        return appar[book][match[1] + match[2]]
+        return indexes["appar"][book][match[1] + match[2]]
+    if book == "7":
+        match = re.fullmatch(r"tis-sat-sun-thevaram-(\d+)-.+\.mp3", filename)
+        return indexes["sundarar"][match[1]]
     match = re.search(r"(?:aintham-thirumurai|thiruvisaippa)-(\d+)-", filename)
     return int(match[1])
 
@@ -61,7 +65,7 @@ def main():
             filename = parsed.path.rsplit("/", 1)[-1]
             if parsed.scheme != "https" or not filename.endswith(".mp3"):
                 raise ValueError(f"Invalid recording URL: {url}")
-            hymn = identify(book, filename, indexes["appar"])
+            hymn = identify(book, filename, indexes)
             key = f"{book}.{hymn:03d}"
             pann = next((name for start, end, name in indexes["panns"].get(book, [])
                          if start <= hymn <= end), None)
