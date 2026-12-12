@@ -24,7 +24,7 @@ python3 -m http.server 8080
 
 | தரவு | மூலம் |
 |---|---|
-| ஒலிப்பதிவுகள் | [ஷைவம் ஒலிப்பதிவகம்](https://shaivam.org/audio-gallery/). தொடக்க URL பட்டியல்கள் [sources/lists](sources/lists/) கோப்புறையில் உள்ளன. |
+| ஒலிப்பதிவுகள் | [சைவம் ஒலிப்பதிவகம்](https://shaivam.org/audio-gallery/). தொடக்க URL பட்டியல்கள் [sources/lists](sources/lists/) கோப்புறையில் உள்ளன. |
 | பதிகத் தொடக்கவரிகள், திருமுறை மற்றும் பண் | [திருநெறி](https://www.sivavakkiyam.org/thirumurai/) மற்றும் [பிரெஞ்சு ஆய்வு நிறுவனத்தின் தேவாரப் பண்முறை](https://ifpindia.org/digitaldb/site/digital_tevaram/U_TEV/THIRUMURAI.HTM). ஒன்பதாம் திருமுறைப் பண்கள் திருநெறியைப் பின்பற்றுகின்றன. |
 | பண் நேர அட்டவணை | [மதுரைக் கோயில் இசைவழிபாடு](https://temple.dinamalar.com/news_detail.php?id=84080), [திருமுறைப் பண்ணிசைத் திறனாய்வு](https://noolaham.net/project/76/7534/7534.html), [பஞ்சமரபு வைகறைப் பண்கள்](https://dheivamurasu.org/piyanthai-kaantharam/). |
 
