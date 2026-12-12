@@ -88,6 +88,13 @@ function renderQueue() {
   element("queue-note").textContent = tracks.length
     ? `${label}${numberFormat.format(tracks.length)} பாடல்கள்`
     : "இந்நேரத்திற்குப் பொருந்தும் ஒலிப்பதிவுகள் இல்லை.";
+  if (tracks.length) {
+    const counts = new Map();
+    for (const track of tracks) counts.set(track.book, (counts.get(track.book) ?? 0) + 1);
+    const breakdown = [...counts].sort(([a], [b]) => a - b).map(([book, count]) =>
+      `${books[book]} (${numberFormat.format(count)})`);
+    element("queue-note").textContent += ` · ${breakdown.join(", ")}`;
+  }
   const buttons = tracks.map((track) => {
     const li = document.createElement("li");
     const button = document.createElement("button");
@@ -102,6 +109,33 @@ function renderQueue() {
     return li;
   });
   elQueue.replaceChildren(...buttons);
+}
+
+function renderPannLibrary() {
+  if (!catalog || !element("pann-library").open) return;
+  const book = element("browse-book").value;
+  const pannFilter = element("browse-pann");
+  const previous = pannFilter.value;
+  const tracks = book ? catalog.filter((track) => String(track.book) === book) : catalog;
+  const trackPann = (track) => track.pann ?? track.meter ?? "";
+  const titleFor = (key) => schedule.names[key] ?? schedule.meters[key] ?? "பண் குறிப்பிடப்படவில்லை";
+  const keys = [...new Set(tracks.map(trackPann).filter(Boolean))]
+    .sort((a, b) => titleFor(a).localeCompare(titleFor(b), "ta"));
+  pannFilter.replaceChildren(new Option("அனைத்துப் பண்கள்", ""),
+    ...keys.map((key) => new Option(titleFor(key), key)));
+  pannFilter.value = keys.includes(previous) ? previous : "";
+
+  const matches = pannFilter.value ? tracks.filter((track) => trackPann(track) === pannFilter.value) : tracks;
+  element("browse-count").textContent = `${numberFormat.format(matches.length)} பாடல்கள்`;
+  const rows = matches.map((track) => {
+    const row = document.createElement("li");
+    const details = document.createElement("span");
+    row.textContent = `${track.id} · ${track.title}`;
+    details.textContent = `${books[track.book]} · ${titleFor(trackPann(track))}`;
+    row.append(details);
+    return row;
+  });
+  element("browse-results").replaceChildren(...rows);
 }
 
 function renderSchedule() {
@@ -295,6 +329,14 @@ try {
     loadJSON("data/pann-schedule.json"), loadJSON("data/tracks.json"),
   ]);
   renderSchedule();
+  const browse = element("pann-library");
+  const bookSelect = element("browse-book");
+  const bookIds = [...new Set(catalog.map((track) => track.book))].sort((a, b) => a - b);
+  bookSelect.append(...bookIds.map((book) => new Option(books[book], String(book))));
+  browse.addEventListener("toggle", renderPannLibrary);
+  bookSelect.addEventListener("change", renderPannLibrary);
+  element("browse-pann").addEventListener("change", renderPannLibrary);
+  renderPannLibrary();
   tick(true);
   setInterval(tick, 1000);
   document.addEventListener("visibilitychange", () => tick());
