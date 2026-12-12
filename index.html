@@ -2,7 +2,7 @@
 <html lang="ta">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#521d20">
   <meta name="description" content="பொழுதிற்குரிய பண்களில் திருமுறைப் பாடல்களைக் கேளுங்கள்.">
   <title>திருமுறைப் பண்ணிசை வானொலி</title>
@@ -21,9 +21,12 @@
   <main>
     <div class="intro">
       <h1>திருமுறைப் பண்ணிசை வானொலி</h1>
-      <div class="clock"><span>உள்ளூர் நேரம்</span><time id="clock">—</time></div>
+      <div class="intro-tools">
+        <div class="clock"><span>உள்ளூர் நேரம்</span><time id="clock">—</time></div>
+        <a class="queue-link" href="#playlists">பாடல் பட்டியல் <span aria-hidden="true">↓</span></a>
+      </div>
     </div>
-    <section class="player" aria-labelledby="song-title">
+    <section id="player" class="player" aria-labelledby="song-title">
       <div class="art"><img src="assets/nandhi.webp" width="840" height="630" alt="திருநீறு அணிந்த நந்தி"></div>
       <div class="player-body">
         <div class="slot">
@@ -31,8 +34,10 @@
           <strong id="slot-pann">—</strong>
           <span id="slot-time"></span>
         </div>
-        <h2 id="song-title">பாடல்கள் ஏற்றப்படுகின்றன</h2>
-        <p id="queue-origin" class="queue-origin" hidden></p>
+        <div class="track-heading">
+          <h2 id="song-title">பாடல்கள் ஏற்றப்படுகின்றன</h2>
+          <p id="queue-origin" class="queue-origin" hidden></p>
+        </div>
         <dl class="credits">
           <div><dt>அருளியவர்</dt><dd id="author">—</dd></div>
           <div><dt>பாடியவர்</dt><dd id="singer">—</dd></div>
@@ -40,21 +45,22 @@
           <div><dt>பாடலின் பண்</dt><dd id="song-pann">—</dd></div>
         </dl>
         <audio id="audio" preload="metadata"></audio>
-        <div class="transport">
+        <div id="transport" class="transport">
+          <a class="dock-title" id="dock-title" href="#player" hidden></a>
           <label class="visually-hidden" for="seek">பாடலின் நேரத்தை மாற்று</label>
           <input type="range" id="seek" min="0" max="1" step="0.1" value="0" disabled>
           <div class="times"><span id="elapsed">00:00</span><span>பாடல் நீளம் <span id="duration">—</span></span></div>
           <div class="controls">
-            <button id="prev" disabled><span aria-hidden="true">‹</span> முந்தைய பாடல்</button>
-            <button id="toggle" class="primary" disabled><span aria-hidden="true">▶</span> கேட்கத் தொடங்கு</button>
-            <button id="next" disabled>அடுத்த பாடல் <span aria-hidden="true">›</span></button>
+            <button id="prev" aria-label="முந்தைய பாடல்" disabled><span aria-hidden="true">‹</span> முந்தைய<span class="control-detail"> பாடல்</span></button>
+            <button id="toggle" class="primary" disabled><span id="toggle-icon" aria-hidden="true">▶</span> <span id="toggle-label">இயக்கு</span></button>
+            <button id="next" aria-label="அடுத்த பாடல்" disabled>அடுத்த<span class="control-detail"> பாடல்</span> <span aria-hidden="true">›</span></button>
           </div>
+          <p id="status" class="status" role="status"></p>
         </div>
-        <p id="status" class="status" role="status"></p>
       </div>
     </section>
     <div class="suppl">
-      <section class="queue-panel" aria-labelledby="queue-heading">
+      <section id="playlists" class="queue-panel" aria-labelledby="queue-heading">
         <h2 id="queue-heading" class="visually-hidden">பாடல் பட்டியல்கள்</h2>
         <div class="queue-tabs" role="group" aria-labelledby="queue-heading">
           <button id="queue-tab-timed" type="button" aria-pressed="true" aria-controls="queue" disabled>இந்நேரப் பாடல்கள்</button>

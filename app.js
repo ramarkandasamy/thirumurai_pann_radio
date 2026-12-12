@@ -96,6 +96,9 @@ function updateProgress() {
 
 function renderTrack() {
   element("song-title").textContent = selected?.title ?? "தேர்ந்த பட்டியலில் பாடல் இல்லை";
+  const dockTitle = element("dock-title");
+  dockTitle.hidden = !selected;
+  dockTitle.textContent = selected?.title ?? "";
   const origin = element("queue-origin");
   origin.hidden = !selected;
   origin.textContent = selected ? `இயங்கும் பட்டியல் · ${queueNames[trackOrigin]}` : "";
@@ -112,8 +115,9 @@ function updateControls() {
   const playing = wanted;
   const toggle = element("toggle");
   toggle.disabled = !selected;
-  toggle.textContent = playing ? "Ⅱ இடைநிறுத்து" :
-    audio.hasAttribute("src") && audio.currentTime > 0 ? "▶ தொடர்க" : "▶ கேட்கத் தொடங்கு";
+  element("toggle-icon").textContent = playing ? "Ⅱ" : "▶";
+  element("toggle-label").textContent = playing ? "இடைநிறுத்து" :
+    audio.hasAttribute("src") && audio.currentTime > 0 ? "தொடர்க" : "இயக்கு";
   const tracks = queueTracks();
   const canMove = tracks.length > 1 || Boolean(tracks.length && tracks[0].id !== selected?.id);
   for (const id of ["prev", "next"]) element(id).disabled = !canMove;
@@ -419,6 +423,13 @@ element("remote").addEventListener("click", () => {
   status();
   tick(true);
 });
+
+if (typeof ResizeObserver === "function") {
+  const transport = element("transport");
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty("--transport-height", `${transport.offsetHeight}px`);
+  }).observe(transport);
+}
 
 async function loadJSON(path) {
   const response = await fetch(path);
