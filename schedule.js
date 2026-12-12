@@ -15,11 +15,15 @@ export function activeSlot(schedule, minutes, useDawn = false) {
   return schedule.slots.find(includes);
 }
 
-export function buildQueue(schedule, tracks, minutes, useDawn, unavailable = new Set()) {
-  const slot = activeSlot(schedule, minutes, useDawn);
-  const matches = (group) => tracks.filter((track) => !unavailable.has(track.id) && (
+export function tracksForGroup(tracks, group, unavailable = new Set()) {
+  return tracks.filter((track) => !unavailable.has(track.id) && (
     group.panns.includes(track.pann ?? track.listening_pann) || group.meters?.includes(track.meter)
   ));
+}
+
+export function buildQueue(schedule, tracks, minutes, useDawn, unavailable = new Set()) {
+  const slot = activeSlot(schedule, minutes, useDawn);
+  const matches = (group) => tracksForGroup(tracks, group, unavailable);
   const timed = matches(slot);
   if (timed.length) return {slot, tracks: timed, kind: "timed"};
   if (minutes >= 1080 || minutes < 360) {

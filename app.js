@@ -1,4 +1,4 @@
-import {buildQueue} from "./schedule.js";
+import {buildQueue, tracksForGroup} from "./schedule.js";
 
 const element = (id) => document.getElementById(id);
 const audio = element("audio");
@@ -15,6 +15,12 @@ const books = {1:"முதல் திருமுறை",2:"இரண்ட�
 let schedule;
 let catalog;
 let currentQueue;
+let commonTracks = [];
+let queueView = "timed";
+let playbackList = "timed";
+let trackOrigin = "timed";
+const pannFilters = {timed: "", common: ""};
+const queueNames = {timed: "இந்நேரப் பாடல்கள்", common: "பொதுப்பண்", browse: "பண்ணின்படி பாடல்கள்"};
 let tickKey;
 let selected;
 let sourceFiles = null;
@@ -47,17 +53,22 @@ function trackPannLabel(track) {
   return track?.listening_pann && !track.pann ? `${name} (கேட்பதற்கான பரிந்துரை)` : name;
 }
 
-function queueTracks() {
-  const tracks = currentQueue?.tracks ?? [];
-  return queuePann.value ? tracks.filter((track) => trackPann(track) === queuePann.value) : tracks;
+function listTracks(mode) {
+  return mode === "common" ? commonTracks : currentQueue?.tracks ?? [];
+}
+
+function queueTracks(mode = playbackList) {
+  const tracks = listTracks(mode);
+  const filter = pannFilters[mode];
+  return filter ? tracks.filter((track) => trackPann(track) === filter) : tracks;
 }
 
 function updateQueuePanns() {
-  const previous = queuePann.value;
-  const keys = [...new Set(currentQueue.tracks.map(trackPann))];
+  const keys = [...new Set(listTracks(queueView).map(trackPann))];
   queuePann.replaceChildren(new Option("அனைத்துப் பண்கள்", ""),
     ...keys.map((key) => new Option(pannName(key), key)));
-  queuePann.value = keys.includes(previous) ? previous : "";
+  queuePann.value = pannFilters[queueView];
+  element("queue-pann-label").textContent = queueView === "common" ? "பொதுப்பண் / பாடல் வகை" : "இந்நேரப் பண்";
   element("queue-pann-field").hidden = keys.length < 2;
 }
 
@@ -84,7 +95,10 @@ function updateProgress() {
 }
 
 function renderTrack() {
-  element("song-title").textContent = selected?.title ?? "இந்நேரத்திற்குப் பாடல் இல்லை";
+  element("song-title").textContent = selected?.title ?? "தேர்ந்த பட்டியலில் பாடல் இல்லை";
+  const origin = element("queue-origin");
+  origin.hidden = !selected;
+  origin.textContent = selected ? `இயங்கும் பட்டியல் · ${queueNames[trackOrigin]}` : "";
   element("author").textContent = selected?.author ?? "—";
   element("singer").textContent = selected?.singer ?? "—";
   element("hymn").textContent = selected ? `${books[selected.book]} · ${selected.id}` : "—";
@@ -109,13 +123,25 @@ function updateControls() {
   }
 }
 
+function renderQueueTabs() {
+  for (const mode of ["timed", "common"]) {
+    const button = element(`queue-tab-${mode}`);
+    button.textContent = `${queueNames[mode]} (${numberFormat.format(listTracks(mode).length)})`;
+    button.setAttribute("aria-pressed", String(queueView === mode));
+    button.disabled = false;
+  }
+}
+
 function renderQueue() {
+  renderQueueTabs();
   const {kind} = currentQueue;
-  const tracks = queueTracks();
-  const label = kind === "night" ? "இராப்பண் · " : kind === "common" ? "பொதுப்பண் · " : "";
+  const tracks = queueTracks(queueView);
+  const label = queueView === "common" ? "" :
+    kind === "night" ? "இராப்பண் · " : kind === "common" ? "பொதுப்பண் · " : "";
   element("queue-note").textContent = tracks.length
     ? `${label}${numberFormat.format(tracks.length)} பாடல்கள்`
-    : "இந்நேரத்திற்குப் பொருந்தும் ஒலிப்பதிவுகள் இல்லை.";
+    : queueView === "common" ? "பொதுப்பண் ஒலிப்பதிவுகள் கிடைக்கவில்லை."
+      : "இந்நேரத்திற்குப் பொருந்தும் ஒலிப்பதிவுகள் இல்லை.";
   if (tracks.length) {
     const counts = new Map();
     for (const track of tracks) counts.set(track.book, (counts.get(track.book) ?? 0) + 1);
@@ -200,10 +226,13 @@ function tick(force = false) {
   const queue = buildQueue(schedule, available, minutes, dawn);
   if (!force && tickKey === queue.slot) return;
 
-  if (tickKey !== queue.slot) queuePann.value = "";
+  if (tickKey !== queue.slot) pannFilters.timed = "";
   tickKey = queue.slot;
   currentQueue = queue;
-  updateQueuePanns();
+  commonTracks = tracksForGroup(available, schedule.common);
+  for (const mode of ["timed", "common"]) {
+    if (!listTracks(mode).some((track) => trackPann(track) === pannFilters[mode])) pannFilters[mode] = "";
+  }
   element("slot-pann").textContent = names(queue.slot);
   element("slot-time").textContent = `${queue.slot.start}–${queue.slot.end}`;
   for (const [slot, row] of rows) {
@@ -211,9 +240,17 @@ function tick(force = false) {
     if (slot === queue.slot) row.setAttribute("aria-current", "time");
     else row.removeAttribute("aria-current");
   }
-  if (!audio.hasAttribute("src")) selected = queueTracks()[0];
+  if (!audio.hasAttribute("src") && (force || playbackList === "timed" || !selected)) {
+    selected = queueTracks()[0];
+    trackOrigin = playbackList;
+  }
   if (force) renderPannLibrary();
-  renderQueue();
+  if (force || queueView === "timed") {
+    updateQueuePanns();
+    renderQueue();
+  } else {
+    renderQueueTabs();
+  }
   renderTrack();
 }
 
@@ -254,8 +291,10 @@ async function play() {
   }
 }
 
-function selectTrack(track, autoplay) {
+function selectTrack(track, autoplay, mode = playbackList, origin = mode) {
   clearAudio();
+  playbackList = mode;
+  trackOrigin = origin;
   selected = track;
   status();
   renderTrack();
@@ -295,7 +334,7 @@ audio.addEventListener("ended", () => {
   const queue = queueTracks().filter((track) => !failed.has(track.id));
   if (!queue.length) {
     wanted = false;
-    status("இந்நேரப் பட்டியல் முடிந்தது.");
+    status("தேர்ந்த பட்டியல் முடிந்தது.");
     updateControls();
     return;
   }
@@ -322,11 +361,24 @@ element("next").addEventListener("click", () => move(1, wanted));
 elQueue.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-id]");
   if (!button) return;
-  const track = queueTracks().find((item) => item.id === button.dataset.id);
-  if (track) selectTrack(track, true);
+  const track = queueTracks(queueView).find((item) => item.id === button.dataset.id);
+  if (track) selectTrack(track, true, queueView);
 });
+for (const mode of ["timed", "common"]) {
+  element(`queue-tab-${mode}`).addEventListener("click", () => {
+    if (!currentQueue || queueView === mode) return;
+    queueView = mode;
+    updateQueuePanns();
+    renderQueue();
+    updateControls();
+  });
+}
 queuePann.addEventListener("change", () => {
-  if (!audio.hasAttribute("src")) selected = queueTracks()[0];
+  pannFilters[queueView] = queuePann.value;
+  if (queueView === playbackList && !audio.hasAttribute("src")) {
+    selected = queueTracks()[0];
+    trackOrigin = playbackList;
+  }
   renderQueue();
   renderTrack();
 });
@@ -334,7 +386,7 @@ element("browse-results").addEventListener("click", (event) => {
   const button = event.target.closest("button[data-id]");
   if (!button || !catalog) return;
   const track = catalog.find((item) => item.id === button.dataset.id);
-  if (track && (!sourceFiles || sourceFiles.has(track.filename))) selectTrack(track, true);
+  if (track && (!sourceFiles || sourceFiles.has(track.filename))) selectTrack(track, true, "timed", "browse");
 });
 element("dawn").addEventListener("change", () => tick(true));
 document.querySelector(".masthead a").addEventListener("click", () => {
