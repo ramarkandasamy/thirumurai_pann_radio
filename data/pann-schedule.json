@@ -1,0 +1,52 @@
+{
+  "names": {
+    "Puraneermai": "புறநீர்மை", "Gandharam": "காந்தாரம்",
+    "Piyandhai Gandharam": "பியந்தைக் காந்தாரம்", "Kausikam": "கௌசிகம்",
+    "Indalam": "இந்தளம்", "Thakkesi": "தக்கேசி", "Nattaragam": "நட்டராகம்",
+    "Sadari": "சாதாரி", "Nattapadai": "நட்டபாடை",
+    "Pazhampanchuram": "பழம்பஞ்சுரம்", "Gandharapanchamam": "காந்தார பஞ்சமம்",
+    "Panchamam": "பஞ்சமம்", "Thakkaragam": "தக்கராகம்",
+    "Pazhanthakkaragam": "பழந்தக்கராகம்", "Seekamaram": "சீகாமரம்",
+    "Kolli": "கொல்லி", "Kollikkauvanam": "கொல்லிக்கௌவாணம்",
+    "Viyazhakurinji": "வியாழக் குறிஞ்சி", "Megharagakurinji": "மேகராகக் குறிஞ்சி",
+    "Kurinji": "குறிஞ்சி", "Andhalikurinji": "அந்தாளிக் குறிஞ்சி",
+    "Sevvazhi": "செவ்வழி", "Chendurutti": "செந்துருத்தி",
+    "Salarapani": "சாளரபாணி", "Yazhmuri": "யாழ்மூரி", "Varadi": "வராடி"
+  },
+  "meters": {
+    "kuruntokai": "திருக்குறுந்தொகை", "tandakam": "திருத்தாண்டகம்",
+    "nericai": "திருநேரிசை", "viruttam": "திருவிருத்தம்"
+  },
+  "slots": [
+    {"start":"06:00","end":"07:12","panns":["Puraneermai"]},
+    {"start":"07:12","end":"08:24","panns":["Gandharam","Piyandhai Gandharam"]},
+    {"start":"08:24","end":"09:36","panns":["Kausikam"]},
+    {"start":"09:36","end":"10:48","panns":["Indalam"],"meters":["kuruntokai"]},
+    {"start":"10:48","end":"12:00","panns":["Thakkesi"]},
+    {"start":"12:00","end":"13:12","panns":["Nattaragam","Sadari"]},
+    {"start":"13:12","end":"14:24","panns":["Nattapadai"]},
+    {"start":"14:24","end":"15:36","panns":["Pazhampanchuram"]},
+    {"start":"15:36","end":"16:48","panns":["Gandharapanchamam"]},
+    {"start":"16:48","end":"18:00","panns":["Panchamam"]},
+    {"start":"18:00","end":"19:30","panns":["Thakkaragam"]},
+    {"start":"19:30","end":"21:00","panns":["Pazhanthakkaragam"]},
+    {"start":"21:00","end":"22:30","panns":["Seekamaram"]},
+    {"start":"22:30","end":"00:00","panns":["Kollikkauvanam"]},
+    {"start":"00:00","end":"01:30","panns":["Viyazhakurinji"]},
+    {"start":"01:30","end":"03:00","panns":["Megharagakurinji"]},
+    {"start":"03:00","end":"04:30","panns":["Kurinji"]},
+    {"start":"04:30","end":"06:00","panns":["Andhalikurinji"]}
+  ],
+  "night": {"panns":["Kolli"]},
+  "common": {"panns":["Sevvazhi","Chendurutti"],"meters":["tandakam"]},
+  "dawn": {
+    "start":"03:00","end":"06:00",
+    "panns":["Puraneermai","Gandharam","Kausikam","Thakkesi","Indalam","Salarapani","Chendurutti","Varadi"]
+  },
+  "sources": {
+    "madurai":"https://temple.dinamalar.com/news_detail.php?id=84080",
+    "yaal":"https://noolaham.net/project/76/7534/7534.html",
+    "panchamarabu":"https://dheivamurasu.org/piyanthai-kaantharam/",
+    "classification":"https://projectmadurai.org/pm_etexts/pdf/pm0162.pdf#page=102"
+  }
+}

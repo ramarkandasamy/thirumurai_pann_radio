@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ta">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#521d20">
+  <meta name="description" content="பொழுதிற்குரிய பண்களில் திருமுறைப் பாடல்களைக் கேளுங்கள்.">
+  <title>திருமுறைப் பண்ணிசை வானொலி</title>
+  <link rel="icon" href="assets/nandhi.webp">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <span class="thiruneeru" aria-hidden="true"><i></i><i></i><i></i></span>
+      <p>திருச்சிற்றம்பலம்</p>
+      <a href="#schedule">பண் நேர அட்டவணை</a>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>திருமுறைப் பண்ணிசை வானொலி</h1>
+      <div class="clock"><span>உள்ளூர் நேரம்</span><time id="clock">—</time></div>
+    </div>
+    <section class="player" aria-labelledby="song-title">
+      <div class="art"><img src="assets/nandhi.webp" width="840" height="630" alt="திருநீறு அணிந்த நந்தி"></div>
+      <div class="player-body">
+        <div class="slot">
+          <p>இந்நேரப் பண்</p>
+          <strong id="slot-pann">—</strong>
+          <span id="slot-time"></span>
+        </div>
+        <h2 id="song-title">பாடல்கள் ஏற்றப்படுகின்றன</h2>
+        <dl class="credits">
+          <div><dt>அருளியவர்</dt><dd id="author">—</dd></div>
+          <div><dt>பாடியவர்</dt><dd id="singer">—</dd></div>
+          <div><dt>திருமுறை · பதிக எண்</dt><dd id="hymn">—</dd></div>
+          <div><dt>பாடலின் பண்</dt><dd id="song-pann">—</dd></div>
+        </dl>
+        <audio id="audio" preload="metadata"></audio>
+        <div class="transport">
+          <label class="visually-hidden" for="seek">பாடலின் நேரத்தை மாற்று</label>
+          <input type="range" id="seek" min="0" max="1" step="0.1" value="0" disabled>
+          <div class="times"><span id="elapsed">00:00</span><span>பாடல் நீளம் <span id="duration">—</span></span></div>
+          <div class="controls">
+            <button id="prev" disabled><span aria-hidden="true">‹</span> முந்தைய பாடல்</button>
+            <button id="toggle" class="primary" disabled><span aria-hidden="true">▶</span> கேட்கத் தொடங்கு</button>
+            <button id="next" disabled>அடுத்த பாடல் <span aria-hidden="true">›</span></button>
+          </div>
+        </div>
+        <p id="status" class="status" role="status"></p>
+      </div>
+    </section>
+    <div class="suppl">
+      <section class="queue-panel" aria-labelledby="queue-heading">
+        <h2 id="queue-heading">இந்நேரப் பாடல்கள்</h2>
+        <p id="queue-note" class="subtle"></p>
+        <ol id="queue" class="queue"></ol>
+      </section>
+      <div class="references">
+        <details id="schedule">
+          <summary>பண் நேர அட்டவணை</summary>
+          <p class="subtle">மதுரை மரபு · பகல் 06:00 முதல் · இரவு 18:00 முதல்</p>
+          <label class="check"><input id="dawn" type="checkbox"> வைகறையில் பஞ்சமரபுப் பண்களைக் கேட்க</label>
+          <table><caption class="visually-hidden">பொழுதுகளும் பண்களும்</caption><thead><tr><th scope="col">நேரம்</th><th scope="col">பண் / பாடல் வகை</th></tr></thead><tbody id="schedule-rows"></tbody></table>
+          <p id="common-note" class="subtle"></p>
+        </details>
+        <details>
+          <summary>ஒலிப்பதிவுகளும் ஆதாரங்களும்</summary>
+          <p id="source-info">ஷைவம் தளத்தின் ஒலிப்பதிவுகள்.</p>
+          <p><a id="original" href="https://shaivam.org/audio-gallery/">மூல ஒலிப்பதிவு</a></p>
+          <button id="pick-files" type="button">பதிவிறக்கிய பாடல் கோப்புறையைத் தேர்வுசெய்</button>
+          <input id="files" type="file" webkitdirectory multiple hidden>
+          <button id="remote" type="button" hidden>இணைய ஒலிப்பதிவுகளுக்குத் திரும்பு</button>
+          <p id="local-note" class="subtle" role="status"></p>
+          <ul class="sources">
+            <li><a href="https://temple.dinamalar.com/news_detail.php?id=84080">மதுரைக் கோயில் இசைவழிபாடு</a></li>
+            <li><a href="https://noolaham.net/project/76/7534/7534.html">திருமுறைப் பண்ணிசைத் திறனாய்வு</a></li>
+            <li><a href="https://dheivamurasu.org/piyanthai-kaantharam/">பஞ்சமரபு வைகறைப் பண்கள்</a></li>
+            <li><a href="https://ifpindia.org/digitaldb/site/digital_tevaram/U_TEV/THIRUMURAI.HTM">தேவாரப் பண்முறை</a> · <a href="https://www.sivavakkiyam.org/thirumurai/">திருநெறி திருமுறை அட்டவணை</a></li>
+          </ul>
+        </details>
+      </div>
+    </div>
+    <noscript>இந்த வானொலியைப் பயன்படுத்த உலாவியின் நிரலாக்க வசதியை இயக்கவும்.</noscript>
+  </main>
+  <footer><span aria-hidden="true">❧</span> திருச்சிற்றம்பலம் <span aria-hidden="true">❧</span></footer>
+</body>
+</html>
