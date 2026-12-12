@@ -68,7 +68,6 @@ footer span{margin:0 10px;color:var(--gold)}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:820px){.player{grid-template-columns:minmax(178px,.48fr) minmax(0,1.52fr)}.suppl{grid-template-columns:1fr}.controls button{font-size:.82rem;padding-inline:9px}}
 
-.pann-library{margin-top:14px;padding:10px 0 0;border-width:1px 0 0}
 .pann-filters{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0 6px}
 .pann-filters label{display:grid;flex:1 1 150px;min-width:0;font-size:.8rem;color:var(--muted)}
 .pann-filters select{font:inherit;min-height:40px;color:var(--ink);background:var(--card);border:1px solid var(--line);padding:4px 8px}
@@ -77,13 +76,31 @@ footer span{margin:0 10px;color:var(--gold)}
 .pann-results li{padding:7px 4px;border-top:1px solid #e9d8be;font-size:.88rem}
 .pann-results li span{display:block;color:var(--muted);font-size:.78rem}
 
-.pann-filters[hidden]{display:none}
 .queue .track-tune,.pann-results .track-tune{display:block;color:var(--muted);font-size:.78rem}
 .pann-results button{display:block;width:100%;border:0;padding:1px 3px;text-align:left}
 
 .queue-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.queue-tabs button[aria-pressed="true"]{color:#fff6e3;background:var(--maroon);border-color:var(--maroon)}
+.queue-tabs button[aria-pressed="true"],.pann-options button[aria-pressed="true"]{
+  color:#fff6e3;background:var(--maroon);border-color:var(--maroon)
+}
 .queue-origin{font-size:.78rem;color:var(--muted);margin:5px 0 0}
+.pann-options{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.pann-options:empty{display:none}
+.pann-options button{font-size:.81rem;padding:4px 8px}
+.pann-options button:disabled{opacity:1;color:var(--muted);border-style:dashed}
+.pann-results button[aria-current="true"]{background:#f1e3ca;box-shadow:inset 3px 0 var(--gold)}
+.search-field{display:grid;gap:4px;color:var(--muted);font-size:.83rem}
+.search-field input{
+  min-width:0;min-height:44px;padding:6px 8px;font-size:1rem;
+  color:var(--ink);background:var(--card);border:1px solid var(--line)
+}
+.action-row{display:flex;flex-wrap:wrap;gap:6px}
+.action-row[hidden]{display:none}
+.resume-panel{margin-top:12px;padding:8px 10px;border:1px solid var(--line)}
+.resume-panel p{margin:0 0 6px;overflow-wrap:anywhere}
+.resume-panel button,.recovery button{font-size:.82rem}
+.recovery{margin-top:4px}
+.up-next{margin:4px 0;color:var(--muted);font-size:.8rem}
 
 .queue-link,.dock-title{display:none}
 #player,#playlists,#schedule{scroll-margin-top:12px}
@@ -111,7 +128,7 @@ footer span{margin:0 10px;color:var(--gold)}
   .player-body{display:contents}
   .art{grid-area:2 / 1;border:0}
   .art img{width:100%;height:auto}
-  .slot,.credits,.transport{grid-column:1 / -1}
+  .slot,.credits,.resume-panel,.transport{grid-column:1 / -1}
   .slot{grid-row:1;margin:0;padding-bottom:7px;gap:2px 8px;font-size:.86rem}
   .slot span{margin-left:0}
   .track-heading{grid-area:2 / 2}
@@ -121,7 +138,7 @@ footer span{margin:0 10px;color:var(--gold)}
   .credits dd{margin:0}
   .suppl{margin-top:12px;gap:12px}
   .queue-panel,details{padding:10px}
-  .queue-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .queue-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .queue-tabs button{min-height:48px;padding:4px;font-size:.85rem;overflow-wrap:anywhere}
   .queue,.pann-results{max-height:20rem;max-height:clamp(12rem,46svh,23rem)}
   .queue button,.pann-results button{min-height:48px;padding-block:8px;overflow-wrap:anywhere}
@@ -141,8 +158,8 @@ footer span{margin:0 10px;color:var(--gold)}
 
 @media (max-width: 700px) and (min-height: 360px),
        (max-width: 950px) and (min-height: 360px) and (pointer: coarse) {
-  html{scroll-padding-bottom:var(--transport-height,10rem)}
-  body{padding-bottom:var(--transport-height,10rem)}
+  html{scroll-padding-bottom:var(--transport-height,12.5rem)}
+  body{padding-bottom:var(--transport-height,12.5rem)}
   .transport{
     position:fixed;
     z-index:2;
@@ -163,6 +180,7 @@ footer span{margin:0 10px;color:var(--gold)}
     line-height:2;
   }
   #seek{min-height:34px}
+  .up-next{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .times{line-height:1.25}
   .controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr) minmax(0,1fr);gap:6px;margin-top:4px}
   .controls button{min-height:48px;padding:3px;font-size:.85rem;overflow-wrap:anywhere}

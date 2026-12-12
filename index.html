@@ -38,15 +38,23 @@
           <h2 id="song-title">பாடல்கள் ஏற்றப்படுகின்றன</h2>
           <p id="queue-origin" class="queue-origin" hidden></p>
         </div>
+        <div id="resume-panel" class="resume-panel" hidden>
+          <p id="resume-description"></p>
+          <div class="action-row">
+            <button id="resume-track" type="button" aria-describedby="resume-description">கடைசியாகக் கேட்டதைத் தொடர்க</button>
+            <button id="start-timed" type="button">இந்நேரப் பாடல்களைக் கேட்க</button>
+          </div>
+        </div>
         <dl class="credits">
           <div><dt>அருளியவர்</dt><dd id="author">—</dd></div>
           <div><dt>பாடியவர்</dt><dd id="singer">—</dd></div>
           <div><dt>திருமுறை · பதிக எண்</dt><dd id="hymn">—</dd></div>
-          <div><dt>பாடலின் பண்</dt><dd id="song-pann">—</dd></div>
+          <div><dt id="song-pann-label">பாடலின் பண்</dt><dd id="song-pann">—</dd></div>
         </dl>
         <audio id="audio" preload="metadata"></audio>
         <div id="transport" class="transport">
           <a class="dock-title" id="dock-title" href="#player" hidden></a>
+          <p id="up-next" class="up-next" hidden>அடுத்து ஒலிக்கும் · <span id="up-next-title"></span></p>
           <label class="visually-hidden" for="seek">பாடலின் நேரத்தை மாற்று</label>
           <input type="range" id="seek" min="0" max="1" step="0.1" value="0" disabled>
           <div class="times"><span id="elapsed">00:00</span><span>பாடல் நீளம் <span id="duration">—</span></span></div>
@@ -56,6 +64,10 @@
             <button id="next" aria-label="அடுத்த பாடல்" disabled>அடுத்த<span class="control-detail"> பாடல்</span> <span aria-hidden="true">›</span></button>
           </div>
           <p id="status" class="status" role="status"></p>
+          <div id="recovery" class="action-row recovery" hidden>
+            <button id="retry" type="button">மீண்டும் முயல்க</button>
+            <button id="skip" type="button">அடுத்த பாடல்</button>
+          </div>
         </div>
       </div>
     </section>
@@ -63,25 +75,28 @@
       <section id="playlists" class="queue-panel" aria-labelledby="queue-heading">
         <h2 id="queue-heading" class="visually-hidden">பாடல் பட்டியல்கள்</h2>
         <div class="queue-tabs" role="group" aria-labelledby="queue-heading">
-          <button id="queue-tab-timed" type="button" aria-pressed="true" aria-controls="queue" disabled>இந்நேரப் பாடல்கள்</button>
-          <button id="queue-tab-common" type="button" aria-pressed="false" aria-controls="queue" disabled>பொதுப்பண்</button>
+          <button id="queue-tab-timed" type="button" aria-pressed="true" aria-controls="radio-queue" disabled>இந்நேரப் பாடல்கள்</button>
+          <button id="queue-tab-common" type="button" aria-pressed="false" aria-controls="radio-queue" disabled>பொதுப்பண்</button>
+          <button id="queue-tab-browse" type="button" aria-pressed="false" aria-controls="pann-library" disabled>பாடல் தேடல்</button>
         </div>
-        <p id="queue-note" class="subtle"></p>
-        <div id="queue-pann-field" class="pann-filters" hidden>
-          <label><span id="queue-pann-label">இந்நேரப் பண்</span>
-            <select id="queue-pann"><option value="">அனைத்துப் பண்கள்</option></select>
+        <div id="radio-queue">
+          <p id="queue-note" class="subtle"></p>
+          <div id="slot-options" class="pann-options" role="group" aria-label="இந்நேரத்திற்கு உரிய பண்கள்"></div>
+          <p id="fallback-note" class="subtle" hidden></p>
+          <div id="queue-panns" class="pann-options" role="group" aria-label="பண் / பாடல் வகை"></div>
+          <ol id="queue" class="queue"></ol>
+        </div>
+        <div id="pann-library" hidden>
+          <label class="search-field">தொடக்கவரி, பதிக எண் அல்லது பாடியவர்
+            <input id="browse-search" type="search" dir="auto" autocomplete="off">
           </label>
-        </div>
-        <ol id="queue" class="queue"></ol>
-        <details id="pann-library" class="pann-library">
-          <summary>பண்ணின்படி பாடல்கள்</summary>
           <div class="pann-filters">
             <label>திருமுறை <select id="browse-book"><option value="">அனைத்துத் திருமுறைகள்</option></select></label>
             <label>பண் <select id="browse-pann"><option value="">அனைத்துப் பண்கள்</option></select></label>
           </div>
           <p id="browse-count" class="subtle" role="status"></p>
           <ol id="browse-results" class="pann-results"></ol>
-        </details>
+        </div>
       </section>
       <div class="references">
         <details id="schedule">
