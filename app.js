@@ -28,6 +28,11 @@ let selectionPinned = false;
 let sourceFiles = null;
 let objectURL;
 let loadNumber = 0;
+let startTimer;
+let starting = false;
+let automaticFailuresLeft = 0;
+const START_TIMEOUT_MS = 20_000;
+const AUTOMATIC_ATTEMPTS = 3;
 let wanted = false;
 let recovering = false;
 let pendingPosition = 0;
@@ -35,6 +40,9 @@ let played = false;
 let lastSaved = 0;
 let resumeRecord;
 let failed = new Set();
+const shuffleKey = "thirumurai-timed-shuffle";
+let shuffleTimed = false;
+let shuffledQueue;
 const durations = new Map();
 const rows = new Map();
 
@@ -73,7 +81,27 @@ function byPann(tracks, filter) {
 }
 
 function queueTracks() {
-  return playback.mode === "browse" ? playback.tracks : byPann(listTracks(playback.mode), playback.filter);
+  if (playback.mode === "browse") return playback.tracks;
+  const source = listTracks(playback.mode);
+  if (playback.mode !== "timed" || !shuffleTimed) return byPann(source, playback.filter);
+
+  if (shuffledQueue?.source !== source || shuffledQueue.filter !== playback.filter) {
+    const order = [...byPann(source, playback.filter)];
+    // Keep the current song at the front of a new shuffle, then shuffle the rest.
+    const current = playback.fromStart ? -1 : order.findIndex((track) => track.id === selected?.id);
+    if (current > 0) [order[0], order[current]] = [order[current], order[0]];
+    const first = current < 0 ? 0 : 1;
+    for (let i = order.length - 1; i > first; i--) {
+      const j = first + Math.floor(Math.random() * (i - first + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    if (playback.fromStart && order.length > 1 && order[0].id === selected?.id) {
+      const j = 1 + Math.floor(Math.random() * (order.length - 1));
+      [order[0], order[j]] = [order[j], order[0]];
+    }
+    shuffledQueue = {source, filter: playback.filter, order};
+  }
+  return shuffledQueue.order;
 }
 
 function adjacentTrack(step) {
@@ -167,6 +195,10 @@ function renderTrack() {
 }
 
 function updateControls() {
+  const shuffle = element("shuffle-timed");
+  shuffle.hidden = queueView !== "timed";
+  shuffle.disabled = !currentQueue?.tracks.length;
+  shuffle.setAttribute("aria-pressed", String(shuffleTimed));
   const playing = wanted;
   const toggle = element("toggle");
   toggle.disabled = !selected;
@@ -375,9 +407,15 @@ function saveProgress(force = false) {
   }
 }
 
+function clearStart() {
+  clearTimeout(startTimer);
+  starting = false;
+}
+
 function clearAudio() {
   wanted = false;
   loadNumber++;
+  clearStart();
   audio.pause();
   audio.removeAttribute("src");
   audio.load();
@@ -385,29 +423,43 @@ function clearAudio() {
   objectURL = undefined;
 }
 
-async function play() {
+function setTrackSource() {
+  const previousURL = objectURL;
+  objectURL = sourceFiles ? URL.createObjectURL(sourceFiles.get(selected.filename)) : undefined;
+  audio.src = objectURL ?? selected.url;
+  if (previousURL) URL.revokeObjectURL(previousURL);
+}
+
+async function play(automaticAttempts = 0) {
   if (!selected) return;
   selectionPinned = true;
   element("resume-panel").hidden = true;
   failed.delete(selected.id);
-  if (!audio.hasAttribute("src")) {
-    if (sourceFiles) objectURL = URL.createObjectURL(sourceFiles.get(selected.filename));
-    audio.src = objectURL ?? selected.url;
-  }
+  if (!audio.hasAttribute("src")) setTrackSource();
   const attempt = ++loadNumber;
+  clearStart();
+  automaticFailuresLeft = automaticAttempts;
   wanted = true;
+  starting = true;
+  startTimer = setTimeout(() => {
+    if (attempt === loadNumber && starting) failTrack("ஒலிப்பதிவு தொடங்க அதிக நேரம் ஆகிறது.");
+  }, START_TIMEOUT_MS);
   status("ஒலிப்பதிவு ஏற்றப்படுகிறது…");
   updateControls();
   try {
     await audio.play();
     if (attempt !== loadNumber) return;
+    clearStart();
+    automaticFailuresLeft = 0;
     status();
     updateControls();
   } catch (error) {
-    if (attempt !== loadNumber || error.name === "AbortError") return;
-    if (error.name === "NotAllowedError") {
+    if (attempt !== loadNumber) return;
+    if (error.name === "NotAllowedError" || error.name === "AbortError") {
+      clearStart();
+      automaticFailuresLeft = 0;
       wanted = false;
-      status("ஒலிக்கத் தொடங்க மீண்டும் அழுத்தவும்.");
+      status("தொடர, இயக்கு பொத்தானை அழுத்தவும்.");
       updateControls();
     } else {
       failTrack();
@@ -415,18 +467,25 @@ async function play() {
   }
 }
 
-function selectTrack(track, autoplay, queue = playback, position = 0) {
+function selectTrack(track, autoplay, queue = playback, position = 0, automaticAttempts = 0) {
   if (!track) return;
-  clearAudio();
+  if (autoplay) {
+    // Change src on the existing element and start it without an intermediate load().
+    loadNumber++;
+    clearStart();
+  } else {
+    clearAudio();
+  }
   playback = {...queue, fromStart: Boolean(queue.fromStart)};
   selected = track;
   selectionPinned = true;
   played = false;
   pendingPosition = position;
+  if (autoplay) setTrackSource();
   element("resume-panel").hidden = true;
   status();
   renderTrack();
-  if (autoplay) void play();
+  if (autoplay) void play(automaticAttempts);
 }
 
 function move(step, autoplay) {
@@ -436,13 +495,19 @@ function move(step, autoplay) {
   selectTrack(track, autoplay, {...playback, fromStart: false});
 }
 
-function failTrack() {
+function failTrack(message = "இந்த ஒலிப்பதிவை இயக்க முடியவில்லை.") {
   if (!selected || !audio.hasAttribute("src")) return;
   saveProgress(true);
   pendingPosition = pendingPosition || audio.currentTime;
   failed.add(selected.id);
+  const attempts = starting ? automaticFailuresLeft - 1 : 0;
   clearAudio();
-  status("இந்த ஒலிப்பதிவை இயக்க முடியவில்லை.", true);
+  const next = attempts > 0 ? adjacentTrack(1) : undefined;
+  if (next) {
+    selectTrack(next, true, {...playback, fromStart: false}, 0, attempts);
+    return;
+  }
+  status(message, true);
   updateProgress();
   updateControls();
 }
@@ -458,6 +523,8 @@ audio.addEventListener("loadedmetadata", () => {
 audio.addEventListener("timeupdate", () => { updateProgress(); saveProgress(); });
 audio.addEventListener("playing", () => {
   if (audio.paused || !audio.hasAttribute("src")) return;
+  clearStart();
+  automaticFailuresLeft = 0;
   wanted = true;
   played = true;
   status();
@@ -465,7 +532,7 @@ audio.addEventListener("playing", () => {
   updateControls();
 });
 audio.addEventListener("pause", () => {
-  if (!wanted || !audio.paused || !audio.hasAttribute("src") || audio.ended) return;
+  if (!wanted || starting || !audio.paused || !audio.hasAttribute("src") || audio.ended) return;
   pause();
 });
 audio.addEventListener("waiting", () => {
@@ -476,8 +543,11 @@ audio.addEventListener("stalled", () => {
     status("ஒலிப்பதிவைப் பெறுவதில் தாமதம்.", true);
   }
 });
-audio.addEventListener("error", failTrack);
+audio.addEventListener("error", () => {
+  if (audio.error) failTrack();
+});
 audio.addEventListener("ended", () => {
+  if (!audio.ended) return;
   tick();
   const next = adjacentTrack(1);
   if (!next) {
@@ -486,7 +556,7 @@ audio.addEventListener("ended", () => {
     updateControls();
     return;
   }
-  selectTrack(next, true, {...playback, fromStart: false});
+  selectTrack(next, true, {...playback, fromStart: false}, 0, AUTOMATIC_ATTEMPTS);
 });
 seek.addEventListener("input", () => {
   seekTo(Number(seek.value));
@@ -502,6 +572,7 @@ function seekTo(seconds) {
 function pause() {
   wanted = false;
   loadNumber++;
+  clearStart();
   if (!audio.paused) audio.pause();
   if (!recovering) status();
   saveProgress(true);
@@ -515,6 +586,16 @@ element("toggle").addEventListener("click", () => {
 element("prev").addEventListener("click", () => move(-1, wanted));
 element("next").addEventListener("click", () => move(1, wanted || recovering));
 element("skip").addEventListener("click", () => move(1, true));
+element("shuffle-timed").addEventListener("click", () => {
+  shuffleTimed = !shuffleTimed;
+  shuffledQueue = undefined;
+  try {
+    localStorage.setItem(shuffleKey, String(shuffleTimed));
+  } catch {
+    // Shuffle also works for this session when browser storage is unavailable.
+  }
+  updateControls();
+});
 element("retry").addEventListener("click", () => {
   pendingPosition = pendingPosition || audio.currentTime;
   clearAudio();
@@ -658,6 +739,11 @@ try {
     loadJSON("data/pann-schedule.json"), loadJSON("data/tracks.json"),
   ]);
   available = catalog;
+  try {
+    shuffleTimed = localStorage.getItem(shuffleKey) === "true";
+  } catch {
+    // Storage can be unavailable in private or restricted browsing contexts.
+  }
   renderSchedule();
   const bookSelect = element("browse-book");
   const bookIds = [...new Set(catalog.map((track) => track.book))].sort((a, b) => a - b);
